@@ -837,3 +837,17 @@ a.pill-btn { color: var(--text); display: inline-flex; align-items: center; }
 .top-btn.spin .ico { animation: spin .8s linear infinite; }
 .top-btn.phone-only { align-items: center; justify-content: center; flex: none; }
 
+
+/* ---------- printing ---------- */
+/* The message is printed from this frame (print.ts); it is only parked off screen. */
+.print-frame { position: fixed; left: -10000px; top: 0; width: 794px; height: 1123px; border: 0; }
+/* Fallback for the browser's own File > Print: let the open message flow down the paper instead of being cut at the pane's edge. */
+@media print {
+  .print-frame { display: none; }
+  html:has(.message), body:has(.message), #root:has(.message) { height: auto !important; overflow: visible !important; background: #fff !important; }
+  .app:has(.message), .app:has(.message) :is(.body, .main, .panes, .work, .reading) { display: block !important; position: static !important; height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; background: #fff !important; box-shadow: none !important; }
+  .app:has(.message) :is(.topbar, .toolbar, .apps, .folders, .list, .splitter, .side-panel, .msg-actions, .print-btn, .back, .add-contact, .banner) { display: none !important; }
+  .message, .message * { color: #000 !important; }
+  .msg-head { position: static !important; background: #fff !important; }
+  .mail-frame { background: #fff !important; }
+}

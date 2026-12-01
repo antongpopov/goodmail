@@ -484,4 +484,5 @@ export const nb: Dict = {
   // new-mail notifications
   'Play a sound': 'Spill av en lyd', 'Show a desktop notification': 'Vis et skrivebordsvarsel', 'Unread count on the tab icon': 'Antall uleste på fanens ikon', Test: 'Test',
   'One new message': 'Én ny melding', '{n} new messages': '{n} nye meldinger',
+  'Print': 'Skriv ut', 'From:': 'Fra:', 'Date:': 'Dato:', 'Attachments:': 'Vedlegg:',
 };

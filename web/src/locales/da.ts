@@ -496,4 +496,5 @@ export const da: Dict = {
   // new-mail notifications
   'Play a sound': 'Afspil en lyd', 'Show a desktop notification': 'Vis en skrivebordsnotifikation', 'Unread count on the tab icon': 'Antal ulæste på fanens ikon', Test: 'Test',
   'One new message': 'Én ny besked', '{n} new messages': '{n} nye beskeder',
+  'Print': 'Udskriv', 'From:': 'Fra:', 'Date:': 'Dato:', 'Attachments:': 'Vedhæftede filer:',
 };

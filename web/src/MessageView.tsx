@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from './api.ts';
 import type { Message } from './api.ts';
 import { Avatar } from './Avatar.tsx';
 import { Icon } from './icons.tsx';
 import { MailBody } from './MailBody.tsx';
+import { isPrintKey, printMessage, removePrintFrame } from './print.ts';
 import { SmimeBadge } from './Smime.tsx';
 import { IconBtn, MoreMenu } from './actions.tsx';
 import type { Act } from './actions.tsx';
@@ -42,6 +43,19 @@ export function MessageView({ msg, folder, known, acts, onBack, onAddContact, on
   const senderKey = msg.from.address.toLowerCase();
   const remote = showOnce || !!remoteOk[senderKey];
 
+  const print: Act = { icon: 'print', label: t('Print'), run: () => printMessage(msg, remote) };
+  // Ctrl/Cmd+P prints the open message, whether the focus is in the app or inside the mail itself
+  const onPrintKey = (e: KeyboardEvent) => {
+    if (!isPrintKey(e)) return;
+    e.preventDefault();
+    print.run();
+  };
+  useEffect(() => {
+    window.addEventListener('keydown', onPrintKey);
+    return () => window.removeEventListener('keydown', onPrintKey);
+  });
+  useEffect(() => removePrintFrame, []);
+
   return (
     <article className="message">
       <div className="msg-head">
@@ -49,11 +63,14 @@ export function MessageView({ msg, folder, known, acts, onBack, onAddContact, on
           <Icon name="chevronRight" />
         </button>
         <h2>{msg.subject || t('(no subject)')}</h2>
+        <button className="tb icon desk-only print-btn" title={t('Print')} aria-label={t('Print')} onClick={print.run}>
+          <Icon name="print" />
+        </button>
         <div className="msg-actions phone-only">
           <IconBtn a={acts.reply} />
           <IconBtn a={acts.replyAll} />
           <IconBtn a={acts.forward} />
-          <MoreMenu acts={[acts.archive, acts.delete, acts.junk, acts.move, acts.flag, acts.unread, acts.headers, ...(acts.rule ? [acts.rule] : [])]} />
+          <MoreMenu acts={[acts.archive, acts.delete, acts.junk, acts.move, acts.flag, acts.unread, print, acts.headers, ...(acts.rule ? [acts.rule] : [])]} />
         </div>
       </div>
       <div className="card">
@@ -118,7 +135,7 @@ export function MessageView({ msg, folder, known, acts, onBack, onAddContact, on
               ))}
           </div>
         )}
-        <MailBody html={msg.html} text={msg.text} remote={remote} onBlocked={setBlocked} />
+        <MailBody html={msg.html} text={msg.text} remote={remote} onBlocked={setBlocked} onKeyDown={onPrintKey} />
       </div>
     </article>
   );

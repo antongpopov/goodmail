@@ -88,7 +88,7 @@ function applyTheme(d: Document, dark: boolean) {
 }
 const parentIsDark = () => hexDark(getComputedStyle(document.documentElement).getPropertyValue('--surface'));
 
-function prepare(html: string, text: string, remote: boolean) {
+export function prepare(html: string, text: string, remote: boolean) {
   allowRemote = remote;
   blocked = 0;
   const body = html
@@ -118,7 +118,15 @@ function prepare(html: string, text: string, remote: boolean) {
   return { doc, blocked: blocked > 0 };
 }
 
-export function MailBody({ html, text, remote, onBlocked }: { html: string; text: string; remote: boolean; onBlocked: (b: boolean) => void }) {
+export function MailBody({ html, text, remote, onBlocked, onKeyDown }: {
+  html: string;
+  text: string;
+  remote: boolean;
+  onBlocked: (b: boolean) => void;
+  onKeyDown?: (e: KeyboardEvent) => void;
+}) {
+  const keys = useRef(onKeyDown);
+  keys.current = onKeyDown;
   const ref = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(200);
   const { doc, blocked: wasBlocked } = useMemo(() => prepare(html, text, remote), [html, text, remote]);
@@ -154,7 +162,15 @@ export function MailBody({ html, text, remote, onBlocked }: { html: string; text
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', theme);
+    // "Print" from the browser's own menu prints this frame as it is: take the dark page off for the paper
+    const light = () => {
+      const d = f.contentDocument;
+      if (d) applyTheme(d, false);
+    };
+    window.addEventListener('beforeprint', light);
+    window.addEventListener('afterprint', theme);
     const onLoad = () => {
+      f.contentDocument?.addEventListener('keydown', (e) => keys.current?.(e));
       theme();
       fit();
       ro?.disconnect();
@@ -169,6 +185,8 @@ export function MailBody({ html, text, remote, onBlocked }: { html: string; text
     return () => {
       f.removeEventListener('load', onLoad);
       mo.disconnect();
+      window.removeEventListener('beforeprint', light);
+      window.removeEventListener('afterprint', theme);
       mq.removeEventListener('change', theme);
       ro?.disconnect();
     };

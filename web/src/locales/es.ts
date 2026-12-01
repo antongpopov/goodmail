@@ -484,4 +484,5 @@ export const es: Dict = {
   // new-mail notifications
   'Play a sound': 'Reproducir un sonido', 'Show a desktop notification': 'Mostrar una notificación de escritorio', 'Unread count on the tab icon': 'Número de no leídos en el icono de la pestaña', Test: 'Probar',
   'One new message': 'Un mensaje nuevo', '{n} new messages': '{n} mensajes nuevos',
+  'Print': 'Imprimir', 'From:': 'De:', 'Date:': 'Fecha:', 'Attachments:': 'Archivos adjuntos:',
 };
