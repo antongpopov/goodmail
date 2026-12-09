@@ -485,4 +485,5 @@ export const de: Dict = {
   'Play a sound': 'Ton abspielen', 'Show a desktop notification': 'Desktop-Benachrichtigung anzeigen', 'Unread count on the tab icon': 'Anzahl ungelesener Mails im Tab-Symbol', Test: 'Testen',
   'One new message': 'Eine neue Nachricht', '{n} new messages': '{n} neue Nachrichten',
   'Print': 'Drucken', 'From:': 'Von:', 'Date:': 'Datum:', 'Attachments:': 'Anhänge:',
+  'Save or open in another app': 'In einer anderen App sichern oder öffnen', 'This file cannot be shown here.': 'Diese Datei kann hier nicht angezeigt werden.',
 };

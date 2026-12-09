@@ -107,3 +107,26 @@ export function makeSnippet(
     .trim()
     .slice(0, 200);
 }
+
+// Types the attachment viewer may show in the page (inline). Everything else, and HTML/SVG
+// above all (they could run script on our origin), stays application/octet-stream.
+const INLINE_TYPES: Record<string, string> = {
+  pdf: 'application/pdf',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  heic: 'image/heic',
+  txt: 'text/plain; charset=utf-8',
+};
+const INLINE_BY_TYPE = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'text/plain']);
+
+/** The Content-Type to serve an attachment with when it is opened inline: by its MIME type, else its file extension. */
+export function inlineContentType(name: string, type?: string) {
+  const t = (type || '').toLowerCase().split(';')[0].trim();
+  if (t === 'image/jpg' || t === 'image/pjpeg') return 'image/jpeg';
+  if (INLINE_BY_TYPE.has(t)) return t === 'text/plain' ? INLINE_TYPES.txt : t;
+  const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase();
+  return (ext && INLINE_TYPES[ext]) || 'application/octet-stream';
+}

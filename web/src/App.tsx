@@ -3,6 +3,7 @@ import { api, setUnauthorizedHandler, useAccount, currentAccount, withAcct, setO
 import { UNI_ACCOUNT, UNI_DEFAULT, UNI_KINDS, UNI_USE, synthUid, uniKind, uniLabel } from './unified.ts';
 import type { UniPrefs } from './unified.ts';
 import type { MailAccount } from './api.ts';
+import { attachmentViewerOpen } from './AttachmentViewer.tsx';
 import { Dialogs } from './Dialogs.tsx';
 import type { Dialog } from './Dialogs.tsx';
 import { MessageView } from './MessageView.tsx';
@@ -505,6 +506,7 @@ function Mail({ me, onName, appName, source, onLogout }: { me: Me; onName: (name
   }, [overlay, pane]);
   useEffect(() => {
     const onPop = () => {
+      if (attachmentViewerOpen()) return; // that Back step closes the attachment viewer only
       setOpen(null);
       setCompose(null);
       setSelected(new Set());

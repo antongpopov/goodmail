@@ -5,7 +5,7 @@ import { simpleParser } from 'mailparser';
 import * as sm from '../smime.ts';
 import { nameFor } from '../prefs.ts';
 const smimeOn = sm.smimeOn;
-import { attachments } from '../mime.ts';
+import { attachments, inlineContentType } from '../mime.ts';
 import { bulkCriteria, peopleCriteria } from '../bulk.ts';
 import { spamInfo } from '../spam.ts';
 import { messageCache, msgKey, dropMessages, patchFlag } from '../cache.ts';
@@ -310,7 +310,8 @@ r.get(
       });
       if (!att) return res.status(404).json({ error: 'attachment not found' });
       const name = String(req.query.name || att.filename || 'attachment').replace(/[\r\n"]/g, '');
-      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('Content-Type', req.query.inline ? inlineContentType(name, att.contentType) : 'application/octet-stream');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Content-Disposition', `${req.query.inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(name)}`);
       return res.end(att.content);
     }
@@ -320,7 +321,8 @@ r.get(
       if (!dl?.content) throw Object.assign(new Error('attachment not found'), { status: 404 });
       const content = dl.content;
       const name = String(req.query.name || dl.meta?.filename || 'attachment').replace(/[\r\n"]/g, '');
-      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('Content-Type', req.query.inline ? inlineContentType(name, dl.meta?.contentType) : 'application/octet-stream');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Content-Disposition', `${req.query.inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(name)}`);
       await new Promise<void>((resolve, reject) => {
         content.on('error', reject).on('end', resolve).pipe(res);
