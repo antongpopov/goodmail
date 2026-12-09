@@ -485,4 +485,5 @@ export const sv: Dict = {
   'Play a sound': 'Spela upp ett ljud', 'Show a desktop notification': 'Visa en skrivbordsavisering', 'Unread count on the tab icon': 'Antal olästa på flikens ikon', Test: 'Testa',
   'One new message': 'Ett nytt meddelande', '{n} new messages': '{n} nya meddelanden',
   'Print': 'Skriv ut', 'From:': 'Från:', 'Date:': 'Datum:', 'Attachments:': 'Bilagor:',
+  'Save or open in another app': 'Spara eller öppna i en annan app', 'This file cannot be shown here.': 'Filen kan inte visas här.',
 };

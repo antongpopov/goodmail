@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.ts';
-import type { Message } from './api.ts';
+import type { Attachment, Message } from './api.ts';
+import { AttachmentViewer } from './AttachmentViewer.tsx';
 import { Avatar } from './Avatar.tsx';
 import { Icon } from './icons.tsx';
 import { MailBody } from './MailBody.tsx';
@@ -8,7 +9,7 @@ import { isPrintKey, printMessage, removePrintFrame } from './print.ts';
 import { SmimeBadge } from './Smime.tsx';
 import { IconBtn, MoreMenu } from './actions.tsx';
 import type { Act } from './actions.tsx';
-import { displayName, fullTime, humanSize, save, store } from './util.ts';
+import { displayName, fullTime, humanSize, isStandalone, save, store } from './util.ts';
 import { t } from './i18n.ts';
 
 export interface MessageActs {
@@ -42,6 +43,10 @@ export function MessageView({ msg, folder, known, acts, onBack, onAddContact, on
   const [blocked, setBlocked] = useState(false);
   const senderKey = msg.from.address.toLowerCase();
   const remote = showOnce || !!remoteOk[senderKey];
+  // In the home-screen app attachments open in our own viewer (see AttachmentViewer for why).
+  const [viewing, setViewing] = useState<Attachment | null>(null);
+  const standalone = isStandalone();
+  const attUrl = (a: Attachment, inline = false) => api.attachmentUrl(folder, msg.realUid ?? msg.uid, a, inline, msg.account);
 
   const print: Act = { icon: 'print', label: t('Print'), run: () => printMessage(msg, remote) };
   // Ctrl/Cmd+P prints the open message, whether the focus is in the app or inside the mail itself
@@ -119,13 +124,21 @@ export function MessageView({ msg, folder, known, acts, onBack, onAddContact, on
         {msg.smime && <SmimeBadge info={msg.smime} />}
         {msg.attachments.length > 0 && (
           <div className="attachments">
-            {msg.attachments.map((a) => (
-              <a key={a.part} className="att" href={api.attachmentUrl(folder, msg.realUid ?? msg.uid, a, false, msg.account)} download={a.filename}>
-                <Icon name="clip" size={16} />
-                <span className="att-name">{a.filename}</span>
-                <span className="muted">{humanSize(a.size)}</span>
-              </a>
-            ))}
+            {msg.attachments.map((a) =>
+              standalone ? (
+                <button key={a.part} className="att" onClick={() => setViewing(a)}>
+                  <Icon name="clip" size={16} />
+                  <span className="att-name">{a.filename}</span>
+                  <span className="muted">{humanSize(a.size)}</span>
+                </button>
+              ) : (
+                <a key={a.part} className="att" href={attUrl(a)} download={a.filename}>
+                  <Icon name="clip" size={16} />
+                  <span className="att-name">{a.filename}</span>
+                  <span className="muted">{humanSize(a.size)}</span>
+                </a>
+              ),
+            )}
             {msg.attachments
               .filter((a) => a.type === 'text/calendar' || /\.ics$/i.test(a.filename))
               .map((a) => (
@@ -135,6 +148,7 @@ export function MessageView({ msg, folder, known, acts, onBack, onAddContact, on
               ))}
           </div>
         )}
+        {viewing && <AttachmentViewer att={viewing} inlineUrl={attUrl(viewing, true)} downloadUrl={attUrl(viewing)} onClose={() => setViewing(null)} />}
         <MailBody html={msg.html} text={msg.text} remote={remote} onBlocked={setBlocked} onKeyDown={onPrintKey} />
       </div>
     </article>

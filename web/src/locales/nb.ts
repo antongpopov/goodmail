@@ -485,4 +485,5 @@ export const nb: Dict = {
   'Play a sound': 'Spill av en lyd', 'Show a desktop notification': 'Vis et skrivebordsvarsel', 'Unread count on the tab icon': 'Antall uleste på fanens ikon', Test: 'Test',
   'One new message': 'Én ny melding', '{n} new messages': '{n} nye meldinger',
   'Print': 'Skriv ut', 'From:': 'Fra:', 'Date:': 'Dato:', 'Attachments:': 'Vedlegg:',
+  'Save or open in another app': 'Lagre eller åpne i en annen app', 'This file cannot be shown here.': 'Filen kan ikke vises her.',
 };

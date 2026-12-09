@@ -400,6 +400,16 @@ body.resizing iframe, body.resizing-h iframe { pointer-events: none; }
 .ev-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
 .pill-btn.danger { color: var(--danger); }
 .ev-hint { margin: -4px 0 0; }
+button.att { font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+/* attachment viewer of the home-screen app: full screen, Close always visible */
+.att-viewer { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--surface); animation: fade-in .12s; }
+.att-viewer-head { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; border-bottom: 1px solid var(--border); }
+.att-viewer-close { font-weight: 600; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; }
+.att-viewer-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.att-viewer-body { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding-bottom: env(safe-area-inset-bottom); }
+.att-viewer-body img { display: block; max-width: 100%; margin: 0 auto; }
+.att-viewer-body iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.att-viewer-none { display: grid; justify-items: center; gap: 8px; padding: 48px 16px; text-align: center; }
 .att.ics { color: var(--brand); font-weight: 600; cursor: pointer; }
 
 /* ---------- accounts ---------- */

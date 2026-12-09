@@ -485,4 +485,5 @@ export const es: Dict = {
   'Play a sound': 'Reproducir un sonido', 'Show a desktop notification': 'Mostrar una notificación de escritorio', 'Unread count on the tab icon': 'Número de no leídos en el icono de la pestaña', Test: 'Probar',
   'One new message': 'Un mensaje nuevo', '{n} new messages': '{n} mensajes nuevos',
   'Print': 'Imprimir', 'From:': 'De:', 'Date:': 'Fecha:', 'Attachments:': 'Archivos adjuntos:',
+  'Save or open in another app': 'Guardar o abrir en otra app', 'This file cannot be shown here.': 'Este archivo no se puede mostrar aquí.',
 };

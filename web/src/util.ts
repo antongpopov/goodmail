@@ -94,3 +94,22 @@ export function save(key: string, v: unknown) {
     /* private mode */
   }
 }
+
+/** True when the app runs as a home-screen app (no browser bar, so no Back button of the browser's own). */
+export function isStandalone() {
+  try {
+    return window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+  } catch {
+    return false;
+  }
+}
+
+/** How the attachment viewer can show a file in the page: by MIME type, else file extension. Keep in step with server inlineContentType. */
+export function previewKind(filename: string, type?: string): 'image' | 'pdf' | 'text' | null {
+  const t = (type || '').toLowerCase().split(';')[0].trim();
+  const ext = /\.([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase() || '';
+  if (t === 'application/pdf' || ext === 'pdf') return 'pdf';
+  if (/^image\/(jpe?g|pjpeg|png|gif|webp|heic)$/.test(t) || /^(jpe?g|png|gif|webp|heic)$/.test(ext)) return 'image';
+  if (t === 'text/plain' || ext === 'txt') return 'text';
+  return null;
+}
