@@ -47,6 +47,7 @@ export type RuleActionType = 'move' | 'read' | 'flag' | 'forward' | 'discard' | 
 export interface RuleCondition { field: RuleField; header?: string; op: RuleOp; value: string }
 export interface RuleAction { type: RuleActionType; value?: string }
 export interface MailRule { id: string; name: string; enabled: boolean; match: 'all' | 'any'; conditions: RuleCondition[]; actions: RuleAction[] }
+export interface Vacation { enabled: boolean; start: string; end: string; zone: string; subject: string; body: string }
 export interface Template { id: string; name: string; subject: string; html: string }
 export interface Prefs { signatures: Record<string, string>; templates: Template[]; defaultSignature: string; name?: string }
 export interface ListResult { total: number; messages: Summary[]; hasMore: boolean }
@@ -171,8 +172,9 @@ export const api = {
   adminDeleteMailbox: (address: string, files = false) => call<{ note?: string }>('POST', '/api/admin/mailbox/delete', { address, files }),
   adminSaveAlias: (b: { address: string; goto: string[]; active?: boolean }) => call('POST', '/api/admin/alias', b),
   adminDeleteAlias: (address: string) => call('POST', '/api/admin/alias/delete', { address }),
-  rules: () => call<{ rules: MailRule[]; foreign: boolean; active: string | null }>('GET', '/api/rules'),
+  rules: () => call<{ rules: MailRule[]; vacation: Vacation | null; foreign: boolean; active: string | null }>('GET', '/api/rules'),
   saveRules: (rules: MailRule[], replace = false) => call('PUT', '/api/rules', { rules, replace }),
+  saveVacation: (vacation: Vacation, replace = false) => call('PUT', '/api/rules', { vacation, replace }),
   changePassword: (current: string, next: string) => call<Me>('POST', '/api/password', { current, next }),
   resetEmailStart: (address: string) => call('POST', '/api/mfa/reset-email/start', { address }),
   resetEmailConfirm: (code: string) => call<MfaStatus>('POST', '/api/mfa/reset-email/confirm', { code }),

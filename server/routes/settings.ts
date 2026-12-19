@@ -9,7 +9,7 @@ import { serversFor, resetSender, smimeConfig } from '../config.ts';
 import type { ServerSettings } from '../config.ts';
 import { withSieve } from '../managesieve.ts';
 import type { SieveOptions } from '../managesieve.ts';
-import { SCRIPT_NAME, normalizeRules, toSieve, fromSieve } from '../rules.ts';
+import { SCRIPT_NAME, normalizeRules, normalizeVacation, toSieve, fromSieve, vacationFromSieve } from '../rules.ts';
 import { runPasswordCommand, checkNewPassword } from '../password.ts';
 import { connectImap, dropSession } from '../session.ts';
 import { rekeyAccounts } from '../accounts.ts';
@@ -74,7 +74,7 @@ r.get(
       const other = scripts.find((x) => x.active && x.name !== SCRIPT_NAME);
       // "foreign" = something we did not write is (or would be) in the way
       const foreign = !!other || (!!mine && text !== undefined && text.trim() !== '' && parsed === null);
-      return { rules: parsed ?? [], foreign, active: scripts.find((x) => x.active)?.name || null };
+      return { rules: parsed ?? [], vacation: parsed ? vacationFromSieve(text) : null, foreign, active: scripts.find((x) => x.active)?.name || null };
     });
     res.json(out);
   }),
@@ -84,14 +84,18 @@ r.put(
   '/api/rules',
   auth,
   wrap(async (req, res) => {
-    const rules = normalizeRules(req.body?.rules);
-    const script = toSieve(rules);
+    const newRules = req.body && 'rules' in req.body ? normalizeRules(req.body.rules) : undefined;
+    const newVacation = req.body && 'vacation' in req.body ? normalizeVacation(req.body.vacation) : undefined;
     const replace = req.body?.replace === true;
     await sieve(req, async (s) => {
       const scripts = await s.list();
       const mine = scripts.find((x) => x.name === SCRIPT_NAME);
       const text = mine ? await s.get(SCRIPT_NAME) : undefined;
       const mineIsOurs = text === undefined || text.trim() === '' || fromSieve(text) !== null;
+      // saving only the rules keeps the automatic reply that is already there, and the other way round
+      const rules = newRules ?? (mineIsOurs && text ? fromSieve(text) ?? [] : []);
+      const vacation = newVacation !== undefined ? newVacation : mineIsOurs ? vacationFromSieve(text) : null;
+      const script = toSieve(rules, vacation);
       const other = scripts.find((x) => x.active && x.name !== SCRIPT_NAME);
       if ((other || !mineIsOurs) && !replace) throw Object.assign(new Error('Another mail filter is in use for this mailbox'), { status: 409 });
       await s.check(script);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeRules, toSieve, fromSieve } from '../server/rules.ts';
+import { normalizeRules, normalizeVacation, toSieve, fromSieve, vacationFromSieve } from '../server/rules.ts';
 
 const rule = (over: any = {}) => ({
   id: 'a1', name: 'Newsletters', enabled: true, match: 'all',
@@ -66,4 +66,47 @@ test('control characters cannot break out of a string or comment', () => {
   const s = toSieve(normalizeRules([rule({ name: 'x\r\nfileinto "evil";', conditions: [{ field: 'subject', op: 'is', value: 'a\r\nb' }] })]));
   assert.ok(!/^fileinto "evil"/m.test(s));
   assert.ok(!/a\r\nb/.test(s));
+});
+
+const vac = (over: any = {}) => ({ enabled: true, start: '2026-12-20', end: '2027-01-04', zone: '+0100', subject: 'Out of office', body: 'Away "now"\nBack in January', ...over });
+
+test('an automatic reply goes first, limited to its days and not sent to spam', () => {
+  const s = toSieve(normalizeRules([rule({ actions: [{ type: 'discard' }] })]), normalizeVacation(vac()));
+  assert.match(s, /require \[.*"date".*"relational".*"vacation".*\];/);
+  assert.match(s, /currentdate :zone "\+0100" :value "ge" "date" "2026-12-20"/);
+  assert.match(s, /currentdate :zone "\+0100" :value "le" "date" "2027-01-04"/);
+  assert.match(s, /not header :contains "X-Spam" "Yes"/);
+  assert.ok(s.includes('vacation :days 4 :subject "Out of office" "Away \\"now\\"\r\nBack in January";'), s);
+  assert.ok(s.indexOf('vacation :days') < s.indexOf('discard;'));
+});
+
+test('an automatic reply without dates has no date test', () => {
+  const s = toSieve([], normalizeVacation(vac({ start: '', end: '' })));
+  assert.doesNotMatch(s, /currentdate|"date"/);
+  assert.match(s, /if not header :contains "X-Spam" "Yes" \{\r\n  vacation /);
+});
+
+test('a switched-off automatic reply keeps its text but sends nothing', () => {
+  const v = normalizeVacation(vac({ enabled: false }));
+  const s = toSieve([], v);
+  assert.doesNotMatch(s, /vacation :days|require/);
+  assert.deepEqual(vacationFromSieve(s), v);
+  assert.deepEqual(fromSieve(s), []);
+});
+
+test('rules and the automatic reply both round-trip', () => {
+  const rules = normalizeRules([rule()]);
+  const v = normalizeVacation(vac());
+  const s = toSieve(rules, v);
+  assert.deepEqual(fromSieve(s), rules);
+  assert.deepEqual(vacationFromSieve(s), v);
+  assert.equal(vacationFromSieve(toSieve(rules)), null);
+});
+
+test('automatic reply input is checked', () => {
+  assert.throws(() => normalizeVacation(vac({ start: '2026-02-30' })), /first day/);
+  assert.throws(() => normalizeVacation(vac({ end: '2026-12-01' })), /before the first day/);
+  assert.throws(() => normalizeVacation(vac({ body: '  ' })), /Write the message/);
+  assert.equal(normalizeVacation(vac({ zone: 'x' }))!.zone, '+0000');
+  assert.equal(normalizeVacation(vac({ enabled: false, body: '' }))!.enabled, false);
 });

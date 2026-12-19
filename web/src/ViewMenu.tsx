@@ -122,7 +122,7 @@ function Choice({ label, value, options, onChange }: { label: string; value: str
 
 export type NotifyPrefs = { sound: boolean; setSound: (v: boolean) => void; desktop: boolean; setDesktop: (v: boolean) => void; badge: boolean; setBadge: (v: boolean) => void; test: () => void };
 
-export function ViewMenu({ onAccounts, onSecurity, onRules, onSmime, onSignatures, onAdmin, source, notify, swipe, onSwipe }: { swipe: SwipeAction; onSwipe: (v: SwipeAction) => void; notify?: NotifyPrefs; onAccounts: () => void; onSecurity: () => void; onRules?: () => void; onSmime?: () => void; onSignatures?: () => void; onAdmin?: () => void; source: string }) {
+export function ViewMenu({ onAccounts, onSecurity, onRules, onVacation, onSmime, onSignatures, onAdmin, source, notify, swipe, onSwipe }: { swipe: SwipeAction; onSwipe: (v: SwipeAction) => void; notify?: NotifyPrefs; onAccounts: () => void; onSecurity: () => void; onRules?: () => void; onVacation?: () => void; onSmime?: () => void; onSignatures?: () => void; onAdmin?: () => void; source: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -194,6 +194,11 @@ export function ViewMenu({ onAccounts, onSecurity, onRules, onSmime, onSignature
           {onSignatures && (
             <button className="menu-btn" onClick={() => { setOpen(false); onSignatures(); }}>
               <Icon name="drafts" size={16} /> {t('Signatures & templates…')}
+            </button>
+          )}
+          {onVacation && (
+            <button className="menu-btn" onClick={() => { setOpen(false); onVacation(); }}>
+              <Icon name="reply" size={16} /> {t('Automatic reply…')}
             </button>
           )}
           {onRules && (
