@@ -1025,6 +1025,12 @@ function Mail({ me, onName, appName, source, onLogout }: { me: Me; onName: (name
                     </button>
                   )}
                   {features?.rules && (
+                    <button className="folder" onClick={() => { setDialog({ kind: 'vacation' }); setDrawer(false); }}>
+                      <span className="twisty" />
+                      <Icon name="reply" size={18} /> <span className="fname">{t('Automatic reply…')}</span>
+                    </button>
+                  )}
+                  {features?.rules && (
                     <button className="folder" onClick={() => { setDialog({ kind: 'rules' }); setDrawer(false); }}>
                       <span className="twisty" />
                       <Icon name="folder" size={18} /> <span className="fname">{t('Mail rules…')}</span>
@@ -1125,7 +1131,7 @@ function Mail({ me, onName, appName, source, onLogout }: { me: Me; onName: (name
           )}
           <span className="desk-only"><ThemeMenu /></span>
           <span className="desk-only">
-            <ViewMenu swipe={swipe} onSwipe={setSwipe} notify={{ ...notify, test: playChime }} onAccounts={() => setDialog({ kind: 'accounts' })} onSecurity={() => setDialog({ kind: 'security' })} onRules={features?.rules ? () => setDialog({ kind: 'rules' }) : undefined} onSmime={features?.smime ? () => setDialog({ kind: 'smime' }) : undefined} onSignatures={() => setDialog({ kind: 'signatures', tab: 'signature' })} onAdmin={adminMe?.admin ? () => setDialog({ kind: 'admin' }) : undefined} source={source} />
+            <ViewMenu swipe={swipe} onSwipe={setSwipe} notify={{ ...notify, test: playChime }} onAccounts={() => setDialog({ kind: 'accounts' })} onSecurity={() => setDialog({ kind: 'security' })} onRules={features?.rules ? () => setDialog({ kind: 'rules' }) : undefined} onVacation={features?.rules ? () => setDialog({ kind: 'vacation' }) : undefined} onSmime={features?.smime ? () => setDialog({ kind: 'smime' }) : undefined} onSignatures={() => setDialog({ kind: 'signatures', tab: 'signature' })} onAdmin={adminMe?.admin ? () => setDialog({ kind: 'admin' }) : undefined} source={source} />
           </span>
           <button className="top-btn desk-only" onClick={onLogout} title={t('Sign out')}>
             <Icon name="signout" />

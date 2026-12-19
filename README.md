@@ -84,6 +84,10 @@ More documentation: the [wiki](https://github.com/antongpopov/goodmail/wiki).
   ManageSieve, so they also run while you are signed out. A script written elsewhere is never overwritten without asking.
   Every message has a ⋯ button (and a right-click menu, and a button in the reading pane) with "Create rule from this
   message…": the editor opens with the sender (or, in Sent, the recipient) already filled in
+- **Automatic reply** (⚙ → Automatic reply…, needs `sieveN=`): an out-of-office reply with optional first and last day,
+  subject and message. It is stored as a Sieve `vacation` in the same script as the mail rules (ahead of them), so the mail
+  server sends it while you are signed out. Each sender gets it at most once every 4 days; mail the spam filter marked
+  `X-Spam: Yes` gets none, and the server itself skips lists, bulk mail and other auto-replies
 - **Administration** (⚙ → Administration, needs `admincmdN=`): domain administrators create, rename, disable and delete
   mailboxes, reset passwords and manage aliases (including a catch-all) for their own domains only; one main administrator also
   manages the domains and who administers each. A warning marks administrators who have no two-step sign-in. See

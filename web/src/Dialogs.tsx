@@ -3,6 +3,7 @@ import { AccountsDialog } from './Accounts.tsx';
 import { SecurityDialog } from './Security.tsx';
 import { RulesDialog } from './Rules.tsx';
 import type { RuleSeed } from './Rules.tsx';
+import { VacationDialog } from './Vacation.tsx';
 import { SmimeDialog } from './Smime.tsx';
 import { SignaturesDialog } from './Signatures.tsx';
 import { HeadersDialog } from './Headers.tsx';
@@ -14,6 +15,7 @@ export type Dialog =
   | { kind: 'accounts' }
   | { kind: 'security' }
   | { kind: 'rules'; seed?: RuleSeed }
+  | { kind: 'vacation' }
   | { kind: 'smime' }
   | { kind: 'admin' }
   | { kind: 'signatures'; tab: 'signature' | 'templates' }
@@ -43,6 +45,8 @@ export function Dialogs({ dialog, close, flash, features, prefs, setPrefs, accou
       return <SecurityDialog onClose={close} flash={flash} features={features} />;
     case 'rules':
       return <RulesDialog onClose={close} flash={flash} seed={dialog.seed} />;
+    case 'vacation':
+      return <VacationDialog onClose={close} flash={flash} />;
     case 'smime':
       return <SmimeDialog onClose={close} flash={flash} />;
     case 'signatures':
